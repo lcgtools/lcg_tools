@@ -291,6 +291,7 @@ class LcgCardPdfGenerator(QtGui.QPdfWriter):
     :param   spacing: minimum card spacing in mm
     :param      fold: distance from card to fold line
     :param    folded: if True draw foldable pages, if False draw 2-sided
+    :param orientation: page orientation, either "landscape" or "portrait"
     :param       odd: print even numbered pages for 2-sided print
     :param      even: print even numbered pages for 2-sided print
     :param ex_offset: print xpos offset (in mm) for 2-sided even number pages
@@ -304,7 +305,8 @@ class LcgCardPdfGenerator(QtGui.QPdfWriter):
     """
 
     def __init__(self, outfile, pagesize, dpi, c_width, c_height, bleed=3,
-                 margin=5, spacing=1, fold=3, folded=True):
+                 margin=5, spacing=1, fold=3, folded=True,
+                 orientation='landscape'):
         self._done = False
         self._painter = None
         self._outfile = None
@@ -323,6 +325,9 @@ class LcgCardPdfGenerator(QtGui.QPdfWriter):
         self._spacing = spacing
         self._fold = fold
         self._folded = folded
+        self._orientation = orientation.lower()
+        if self._orientation not in ('landscape', 'portrait'):
+            raise LcgException(f'Unknown page orientation {orientation}')
 
         self._feed_dir = 'portrait'
         self._odd = True
@@ -346,7 +351,10 @@ class LcgCardPdfGenerator(QtGui.QPdfWriter):
         else:
             raise LcgException(f'Unknown pagesize {pagesize}')
         layout.setPageSize(_size)
-        layout.setOrientation(QtGui.QPageLayout.Landscape)
+        if self._orientation == 'portrait':
+            layout.setOrientation(QtGui.QPageLayout.Portrait)
+        else:
+            layout.setOrientation(QtGui.QPageLayout.Landscape)
         _pwm = layout.fullRect(QtGui.QPageLayout.Millimeter).width()
         self._page_width_mm = _pwm
         _phm = layout.fullRect(QtGui.QPageLayout.Millimeter).height()

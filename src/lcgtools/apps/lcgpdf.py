@@ -45,6 +45,7 @@ def get_app_properties(game=None, create=False):
     try:
         ar = LcgAppResources(appname='lcg_pdf', author='Cloudberries',)
         app_default_prop = (('pagesize', str),
+                            ('orientation', str),
                             ('page_margin_mm', float),
                             ('feed_dir', str),
                             ('page_dpi', float),

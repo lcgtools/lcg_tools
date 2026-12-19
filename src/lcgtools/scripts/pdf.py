@@ -75,6 +75,10 @@ class Arguments(object):
                             default=[None, ],
                             choices=['a4', 'a3', 'letter', 'tabloid'],
                             help='page size')
+        parser.add_argument('--orientation', nargs=1, type=str.lower,
+                            default=[None],
+                            choices=['landscape', 'portrait'],
+                            help='page orientation [landscape]')
         parser.add_argument('--bleed', metavar='MM', nargs=1, type=float,
                             default=[None], help='bleed in mm [a4/a3:3, '
                             'letter/tabloid:1.5]')
@@ -145,6 +149,7 @@ class Arguments(object):
         self.output, = args.output
         self.overwrite = args.overwrite
         self.pagesize, = args.pagesize
+        self.orientation, = args.orientation
         self.bleed, = args.bleed
         self.width, = args.width
         self.height, = args.height
@@ -186,6 +191,10 @@ class Arguments(object):
         profile = self.profile
         if self.pagesize is None:
             self.pagesize = c_prop('pagesize', profile=profile, default='a4')
+        if self.orientation is None:
+            self.orientation = c_prop('orientation', profile=profile,
+                                      default='landscape')
+        self.orientation = self.orientation.lower()
         if self.width is None:
             self.width = c_prop('card_width_mm', profile=profile, default=61.5)
         if self.height is None:
@@ -279,7 +288,8 @@ def main():
                                         c_height=args.height,
                                         bleed=args.bleed, margin=args.margin,
                                         spacing=args.spacing, fold=args.fold,
-                                        folded=(not args.twosided))
+                                        folded=(not args.twosided),
+                                        orientation=args.orientation)
         generator.setTwosidedSubset(odd=odd, even=even)
         generator.setTwosidedEvenPageOffset(args.back_offset_x,
                                             args.back_offset_y)
@@ -287,6 +297,7 @@ def main():
 
         verb(f'\nOpened {args.output} for PDF output:')
         verb(f'- page size          : {args.pagesize.capitalize()}')
+        verb(f'- page orientation   : {args.orientation.capitalize()}')
         verb(f'- page margin        : {args.margin:.1f} mm')
         verb(f'- card size          : {args.width:.1f}x{args.height:.1f} mm')
         verb(f'- bleed              : {args.bleed:.1f} mm')
