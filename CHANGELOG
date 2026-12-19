@@ -1,3 +1,6 @@
+Unreleased
+- New: added page orientation option (landscape or portrait) for PDF output
+
 v0.5.7
 - Fix: script should no longer with error message for cards_per_page attribute
 
