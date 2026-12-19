@@ -731,6 +731,11 @@ class LcgCardPdfGenerator(QtGui.QPdfWriter):
 
     def _flush_card_cache(self):
         """Draws the cards in the card cache (for 2-sided printing)."""
+        # The cache is empty when the number of drawn cards is an exact
+        # multiple of the cards per page, because the last page was already
+        # flushed by drawCard(). There is nothing left to draw in that case.
+        if not self._card_cache:
+            return
         fronts, backs = zip(*(self._card_cache))
         fronts, backs = list(fronts), list(backs)
         fronts += [None]*(self._cards_per_page - len(self._card_cache))
